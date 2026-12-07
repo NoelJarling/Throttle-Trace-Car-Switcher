@@ -20,7 +20,7 @@ Only the look of the cars changes. Physics, collisions and sound stay the game's
 
 The class performance uses the gameplay car performance settings for a race and does not implement custom physics.
 
-Built for Throttle Trace v0.42.0 (Godot 4.6). Game updates may break it.
+Built for Throttle Trace v0.42.0 (Godot 4.7.2). Game updates may break it.
 
 **No cars are included.** Car models are not part of this repository; the mod needs your own models in the `cars/` folder (see [Cars](#cars)). Without any, every car keeps the game's model.
 
@@ -67,9 +67,7 @@ Throttle Trace/            (user data folder)
    - **Your Car**: your car from the class. **Random** = a random car from the class.
 2. Press **Start race**. The choice holds for this race and its restarts. Leaving the track resets it.
 
-Career teams listed in `settings.cfg` `[teams]` always drive their own car.
-
-Time trials and multiplayer races have no popup rows: their cars come from [`[time_trial]`](#time_trial) and [`[multiplayer]`](#multiplayer) in `settings.cfg`.
+Career, time trial and multiplayer races have no popup rows: their cars come from `[teams]`, `[time_trial]` and `[multiplayer]` in `settings.cfg`.
 
 The cars and `settings.cfg` are read once at game start. Restart the game after changing them.
 
@@ -120,26 +118,13 @@ car="f1_26_rb"
 "Red Bull Racing"="f1_26_rb"
 ```
 
-### `[time_trial]`
-
-`car="<car folder>"`: your car and the ghost cars in time trials. Empty = the game's own car. Only the look changes; time trials always use the game's performance.
-
-### `[multiplayer]`
-
-- `class`: the class whose cars the other drivers get (random, every car of the class once before repeats). Empty = the game's own car.
-- `car`: your own car. Empty = a random car from `class`.
-
-Only the look changes; multiplayer races always use the game's performance. The cars are not synced: every player picks their own cars for the others, so each player may see different cars. Co-op career sessions use [`[teams]`](#teams) like any career, but without the class performance.
-
 ### `[performance]`
 
 Values for single player races whose field is set to that class in the quick race popup, or career sessions of a series mapped to that class in [`[series]`](#series) (class names are not case sensitive). Not used in time trials, editor test races, co-op career or multiplayer.
 
 Each key is a float field of the game's gameplay settings (`engine_power`, `drag_coefficient`, `drag_exponent`, `braking_power`, `engine_braking`, `base_cornering_speed`, ...). The values are set for this race on a copy of the gameplay settings; the gameplay tab's own values stay as they are. Unknown keys are reported in the game log.
 
-The former `gravity`, `drs` and `ers` keys are gone: since the game's 2026-12-07 update its own slope gravity is real (9.81 m/s²) and wheelspin no longer needs scaling, so the mod only sets gameplay settings. Remove these keys from older `settings.cfg` files.
-
-The values in `settings.cfg` are fitted to real lap times at Laguna Seca for GT3, Hypercar / LMDh / LMH and MX5 Cup.
+The values in `settings.cfg` are fitted to real lap times at Laguna Seca for GT3, Hypercar / LMDh / LMH and MX5 Cup. The values are outdated at the moment.
 
 ### `[series]`
 
@@ -150,6 +135,17 @@ This sets only the performance. The cars of career teams come from `[teams]`.
 ### `[teams]`
 
 `"<career team name>"="<car folder>"`: every driver of that team drives this car. Your own team's car replaces **Your Car**. Team names come from the career database and are not case sensitive.
+
+### `[time_trial]`
+
+`car="<car folder>"`: your car and the ghost cars in time trials. Empty = the game's own car. Only the look changes; time trials always use the game's performance.
+
+### `[multiplayer]`
+
+- `class`: the class whose cars the other drivers get (random, every car of the class once before repeats). Empty = the game's own car.
+- `car`: your own car. Empty = a random car from `class`.
+
+Only the look changes; multiplayer races always use the game's performance. The cars are not synced: every player picks their own cars for the others, so each player may see different cars. Co-op career sessions use [`[teams]`](#teams) like any career, but without the class performance.
 
 ## Uninstall
 
