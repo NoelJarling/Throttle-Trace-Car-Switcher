@@ -2,17 +2,19 @@
 
 ⚠️ Use this mod with caution as it changes gameplay aspects of the game ⚠️
 
-I recommend to disable this mod during multiplayer races and time trial (even though it should not apply to them) and carefully test it after every game update.
+Class performance values only apply to single player career and quick races. Time trials and multiplayer races only change the look of the cars. Carefully test the mod after every game update.
 
 Please also treat it more like a tech demo. I might deprecate this mod at any time.
 
-The mod is kept intentionally simple. Replays and ghost cars will get random cars assigned and don't show the same model as the AI / player in a race.
+The mod is kept intentionally simple. Replays get random cars from the race's class and don't show the same model as the AI / player in a race.
 
 An unofficial mod for [Throttle Trace](https://store.steampowered.com/app/4535730/) that replaces the game's car model with other car models and lets you race a class of cars in quick races. Specific car models can also be assigned to teams in career mode.
 
-- **`mods/car_switcher/mod.gd`** swaps the model of every car in quick races and career mode.
-- **`mods/car_switcher/car_spin.gd`** and **`car_gravity.gd`** apply a class's performance values (see [Settings](#settings)): wheelspin and corner-exit grip scaled to the engine power, real slope gravity, DRS and ERS turned off.
-- **`mods/car_switcher/settings.cfg`** holds the performance values per class, the class for each career series and the car for each career team.
+- **`mods/car_switcher/mod.gd`** is the entry point. It loads the cars and settings and hooks the game's car model.
+- **`car_model_switch.gd`** extends the game's car model script and swaps the model of every car (quick races, career, time trial, multiplayer, replays, ghosts).
+- **`race_setup.gd`** decides which car each model becomes and applies a class's performance values per session.
+- **`car_library.gd`**, **`car_shaders.gd`** and **`quick_race_rows.gd`** load the cars and settings, patch the game's car shaders and add the quick race rows.
+- **`mods/car_switcher/settings.cfg`** holds the performance values per class, the class for each career series, the car for each career team and the cars for time trials and multiplayer.
 
 Only the look of the cars changes. Physics, collisions and sound stay the game's own, apart from the class performance values.
 
@@ -46,8 +48,11 @@ Throttle Trace/            (user data folder)
 ├── mods/
 │   └── car_switcher/
 │       ├── mod.gd
-│       ├── car_spin.gd
-│       ├── car_gravity.gd
+│       ├── car_library.gd
+│       ├── car_model_switch.gd
+│       ├── car_shaders.gd
+│       ├── quick_race_rows.gd
+│       ├── race_setup.gd
 │       ├── settings.cfg
 │       └── cars/
 │           └── <car>/
@@ -63,6 +68,8 @@ Throttle Trace/            (user data folder)
 2. Press **Start race**. The choice holds for this race and its restarts. Leaving the track resets it.
 
 Career teams listed in `settings.cfg` `[teams]` always drive their own car.
+
+Time trials and multiplayer races have no popup rows: their cars come from [`[time_trial]`](#time_trial) and [`[multiplayer]`](#multiplayer) in `settings.cfg`.
 
 The cars and `settings.cfg` are read once at game start. Restart the game after changing them.
 
@@ -96,8 +103,15 @@ The game's suspension, steering wheel, number and driver are hidden.
 `mods/car_switcher/settings.cfg`:
 
 ```ini
+[time_trial]
+car="f1_26_rb"
+
+[multiplayer]
+class="F1 2026"
+car="f1_26_rb"
+
 [performance]
-"GT3"={"engine_power": 0.363, "drag_coefficient": 0.0055, "braking_power": 0.42, "base_cornering_speed": 0.514, "gravity": 9.81, "drs": false, "ers": false}
+"GT3"={"engine_power": 0.363, "drag_coefficient": 0.0055, "braking_power": 0.42, "base_cornering_speed": 0.514}
 
 [series]
 "Vroomula 1"="GT3"
@@ -106,18 +120,24 @@ The game's suspension, steering wheel, number and driver are hidden.
 "Red Bull Racing"="f1_26_rb"
 ```
 
+### `[time_trial]`
+
+`car="<car folder>"`: your car and the ghost cars in time trials. Empty = the game's own car. Only the look changes; time trials always use the game's performance.
+
+### `[multiplayer]`
+
+- `class`: the class whose cars the other drivers get (random, every car of the class once before repeats). Empty = the game's own car.
+- `car`: your own car. Empty = a random car from `class`.
+
+Only the look changes; multiplayer races always use the game's performance. The cars are not synced: every player picks their own cars for the others, so each player may see different cars. Co-op career sessions use [`[teams]`](#teams) like any career, but without the class performance.
+
 ### `[performance]`
 
-Values for races whose field is set to that class in the quick race popup, or career sessions of a series mapped to that class in [`[series]`](#series) (class names are not case sensitive). Not used in time trials, editor test races or multiplayer.
+Values for single player races whose field is set to that class in the quick race popup, or career sessions of a series mapped to that class in [`[series]`](#series) (class names are not case sensitive). Not used in time trials, editor test races, co-op career or multiplayer.
 
-| Key | Value |
-|---|---|
-| any float field of the game's gameplay settings (`engine_power`, `drag_coefficient`, `drag_exponent`, `braking_power`, `engine_braking`, `base_cornering_speed`, ...) | set for this race on a copy of the gameplay settings. The gameplay tab's own values stay as they are |
-| `gravity` | slope gravity in m/s². The game uses 50, sized for its own car; with real-life engine values that pulls cars up and down hills far too hard |
-| `drs` | `false` = no DRS for any car |
-| `ers` | `false` = ERS off and the battery empty for every car |
+Each key is a float field of the game's gameplay settings (`engine_power`, `drag_coefficient`, `drag_exponent`, `braking_power`, `engine_braking`, `base_cornering_speed`, ...). The values are set for this race on a copy of the gameplay settings; the gameplay tab's own values stay as they are. Unknown keys are reported in the game log.
 
-With performance values set, the wheelspin limit and the grip lost on throttle out of corners follow `engine_power`. Without them all cars behave like the game's.
+The former `gravity`, `drs` and `ers` keys are gone: since the game's 2026-12-07 update its own slope gravity is real (9.81 m/s²) and wheelspin no longer needs scaling, so the mod only sets gameplay settings. Remove these keys from older `settings.cfg` files.
 
 The values in `settings.cfg` are fitted to real lap times at Laguna Seca for GT3, Hypercar / LMDh / LMH and MX5 Cup.
 
